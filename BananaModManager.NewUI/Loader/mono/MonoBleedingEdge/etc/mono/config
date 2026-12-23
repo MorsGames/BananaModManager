@@ -11,12 +11,12 @@
 	<dllmap dll="oci" target="libclntsh.so" os="!windows"/>
 	<dllmap dll="db2cli" target="libdb2_36.so" os="!windows"/>
 	<dllmap dll="MonoPosixHelper" target="$mono_libdir/../MonoBleedingEdge/EmbedRuntime/libMonoPosixHelper.so" os="!windows" />
-	<dllmap dll="MonoPosixHelper" target="$mono_libdir/../MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll" os="windows" />
+	<dllmap dll="MonoPosixHelper" target="$mono_libdir/../mono/MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll" os="windows" />
 	<dllmap dll="System.Native" target="$mono_libdir/libmono-native.so" os="!windows" />
 	<dllmap dll="System.Net.Security.Native" target="$mono_libdir/../MonoBleedingEdge/EmbedRuntime/libmono-native.so" os="!windows" />
 	<dllmap dll="System.Security.Cryptography.Native.Apple" target="$mono_libdir/libmono-native.so" os="osx" />
 	<dllmap dll="libmono-btls-shared" target="$mono_libdir/../MonoBleedingEdge/EmbedRuntime/libmono-btls-shared.so" os="!windows" />
-	<dllmap dll="libmono-btls-shared" target="$mono_libdir/../MonoBleedingEdge/EmbedRuntime/libmono-btls-shared.dll" os="windows" />
+	<dllmap dll="libmono-btls-shared" target="$mono_libdir/../mono/MonoBleedingEdge/EmbedRuntime/libmono-btls-shared.dll" os="windows" />
 	<dllmap dll="i:msvcrt" target="libc.so.6" os="!windows"/>
 	<dllmap dll="i:msvcrt.dll" target="libc.so.6" os="!windows"/>
 	<dllmap dll="sqlite" target="libsqlite.so.0" os="!windows"/>
