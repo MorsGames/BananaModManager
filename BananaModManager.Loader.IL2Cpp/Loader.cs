@@ -200,7 +200,6 @@ namespace BananaModManager.Loader.IL2Cpp
             Console.BackgroundColor = ConsoleColor.Black;
         }
 
-
         private static void CreateCodeRunner()
         {
             var obj = new GameObject("BananaModManagerCodeRunner");

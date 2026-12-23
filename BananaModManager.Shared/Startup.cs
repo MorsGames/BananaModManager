@@ -67,14 +67,20 @@ public static class Startup
                 Console.WriteLine("Found the hash file for Mania. Using the updated version.");
             }
         }
+        // First get a list of all mods in string form to pass into other mods
         mods = new List<Mod>();
+        var modIdsList = new List<string>();
         var priorityCheck = 0;
 
         while (priorityCheck < 6)
         {
             foreach (var mod in activeMods.Select(modId => Mods.List[modId]))
             {
-                if (Convert.ToInt32(mod.Info.Priority) != priorityCheck) continue;
+                // If not the correct priority then skip
+                if (Convert.ToInt32(mod.Info.Priority) != priorityCheck)
+                    continue;
+
+                // Otherwise, continue...
                 if (gameConfig.SpeedrunMode && currentGame.SpeedrunModeSupport)
                 {
                     var Hash = "";
@@ -109,30 +115,43 @@ public static class Startup
                     }
                 }
 
+                // Add the list
                 mods.Add(mod);
-
-                Console.WriteLine("Loading " + mod.Info.Title + " (" + mod + ")");
-
-                // Load the config dictionary
-                var config = Mods.LoadModConfig(mod.Info, gameConfig,
-                    Mods.LoadDefaultModConfig(mod.Directory));
-
-                // We need to convert it before we can pass it on
-                var converted = Mods.ConvertConfig(config);
-
-                // We add the directory as a config
-                converted.Add("Directory", mod.Directory.FullName);
-
-                // Time to invoke
-                if (mod.GetAssembly() == null)
-                    continue;
-
-                foreach (var type in mod.GetAssembly().GetTypes())
-                {
-                    mod.Types = (List<Type>)type.GetMethod("OnModLoad")?.Invoke(null, new object[] { converted });
-                }
+                modIdsList.Add(mod.Info.Id);
             }
             priorityCheck++;
+        }
+
+        // Now go through the loop again, but to setup the mods for real
+        foreach (var mod in mods)
+        {
+            Console.WriteLine($"Loading {mod.Info.Title} ({mod.Info.Id})");
+
+            // Load the config dictionary
+            var config = Mods.LoadModConfig(mod.Info, gameConfig,
+                Mods.LoadDefaultModConfig(mod.Directory));
+
+            // We need to convert it before we can pass it on
+            var converted = Mods.ConvertConfig(config);
+
+            // We add the directory as a config
+            converted.Add("Directory", mod.Directory.FullName);
+
+            // Time to invoke
+            if (mod.GetAssembly() == null)
+                continue;
+
+            foreach (var type in mod.GetAssembly().GetTypes())
+            {
+                var method = type.GetMethod("OnModLoad");
+                if (method == null)
+                    continue;
+
+                if (method.GetParameters().Length == 2)
+                    mod.Types = (List<Type>)method.Invoke(null, new object[] { converted, modIdsList });
+                else
+                    mod.Types = (List<Type>)method.Invoke(null, new object[] { converted });
+            }
         }
 
     }

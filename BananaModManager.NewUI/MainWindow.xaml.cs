@@ -268,7 +268,8 @@ public sealed partial class MainWindow : Window
             }
             catch (Exception e)
             {
-                await ModernMessageBox.Show(e.ToString(), "Error!");
+                if (e is not WebException)
+                    await ModernMessageBox.Show(e.ToString(), "Error!");
             }
         }
 
