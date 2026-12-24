@@ -23,6 +23,7 @@ using Object = UnityEngine.Object;
 using Version = System.Version;
 using DiscordRPC;
 using System.Runtime.CompilerServices;
+using Mono.Security.Interface;
 
 namespace BananaModManager.Loader.IL2Cpp
 {
@@ -51,6 +52,11 @@ namespace BananaModManager.Loader.IL2Cpp
         {
             try
             {
+                // So, it turns out that Mono doesn't use Windows's own certificate store
+                // This never causes issues on Unity games or BepInEx because they ship their own TLS systems and never use Mono's own
+                // Solution? We essentially hijack Mono and call WinAPI directly!
+                MonoTlsSettings.DefaultSettings.RemoteCertificateValidationCallback = CertificateValidation.Validate;
+
                 Startup.StartModLoader(out _mods, out _gameConfig, out _currentGame);
 
                 Console.WriteLine($"Setting up the hooks...");
@@ -286,7 +292,7 @@ namespace BananaModManager.Loader.IL2Cpp
                     Console.WriteLine("Config not found.");
                     Console.BackgroundColor = ConsoleColor.Black;
                     return;
-                    
+
                 }
                 Console.BackgroundColor = ConsoleColor.Green;
                 Console.WriteLine("Profile Found!");
